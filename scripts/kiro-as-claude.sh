@@ -59,13 +59,25 @@ fi
 # and are detected automatically by ralphex's ClaudeExecutor.
 #
 # capture exit code via a temp file since pipefail + || true lose PIPESTATUS.
+# stderr is captured to a file and emitted after the main stream, enabling
+# ralphex error/limit pattern detection on rate-limit/auth errors.
 exit_file=$(mktemp)
-trap 'rm -f "$exit_file"' EXIT
+stderr_file=$(mktemp)
+trap 'rm -f "$exit_file" "$stderr_file"' EXIT
 
-(kiro-cli "${kiro_args[@]}" 2>/dev/null; echo $? > "$exit_file") | while IFS= read -r line; do
+(kiro-cli "${kiro_args[@]}" 2>"$stderr_file"; echo $? > "$exit_file") | while IFS= read -r line || [[ -n "$line" ]]; do
     jq -cn --arg text "$line" \
         '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n")}}' || true
 done || true
+
+# emit stderr as content_block_delta events for error/limit pattern detection
+if [[ -s "$stderr_file" ]]; then
+    while IFS= read -r err_line || [[ -n "$err_line" ]]; do
+        [[ -z "$err_line" ]] && continue
+        jq -cn --arg text "$err_line" \
+            '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n")}}' || true
+    done < "$stderr_file"
+fi
 
 exit_code=$(cat "$exit_file" 2>/dev/null || echo "1")
 exit_code="${exit_code:-1}"

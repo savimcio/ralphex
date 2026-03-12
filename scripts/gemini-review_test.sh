@@ -30,12 +30,15 @@ fail() {
     fi
 }
 
-# create a fake gemini that echoes its arguments
+# create a fake gemini that echoes its arguments and stdin
 stub_dir="$TMPDIR_BASE/bin"
 mkdir -p "$stub_dir"
 cat > "$stub_dir/gemini" << 'STUB'
 #!/usr/bin/env bash
 echo "ARGS:$*"
+if [[ ! -t 0 ]]; then
+    echo "STDIN:$(cat)"
+fi
 echo "review output: found 2 issues"
 STUB
 chmod +x "$stub_dir/gemini"
@@ -117,10 +120,10 @@ else
     fail "expected verbose prompt file info" "got: $output"
 fi
 
-if echo "$output" | grep -q "gemini-review: prompt length="; then
-    pass "verbose prints prompt length"
+if echo "$output" | grep -q "gemini-review: prompt size="; then
+    pass "verbose prints prompt size"
 else
-    fail "expected verbose prompt length info" "got: $output"
+    fail "expected verbose prompt size info" "got: $output"
 fi
 
 if echo "$output" | grep -q "gemini-review: running gemini"; then
@@ -130,16 +133,24 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# test: prompt content passed to gemini
+# test: prompt content piped via stdin to gemini
 # ---------------------------------------------------------------------------
-echo "test: prompt content passed to gemini"
+echo "test: prompt content piped via stdin"
 output=$(GEMINI_MODEL="" GEMINI_VERBOSE="" run_script "$prompt_file")
-args=$(echo "$output" | grep "^ARGS:" | sed 's/^ARGS://')
+stdin_content=$(echo "$output" | grep "^STDIN:" | sed 's/^STDIN://')
 
-if echo "$args" | grep -q "review this code for bugs"; then
-    pass "prompt content passed as argument"
+if echo "$stdin_content" | grep -q "review this code for bugs"; then
+    pass "prompt content piped via stdin"
 else
-    fail "prompt content not found in args" "got: $args"
+    fail "prompt content not found in stdin" "got: $stdin_content"
+fi
+
+# verify prompt is NOT passed as argv (stdin mode, not argv mode)
+args=$(echo "$output" | grep "^ARGS:" | sed 's/^ARGS://')
+if echo "$args" | grep -q "review this code for bugs"; then
+    fail "prompt should not be in argv (stdin mode)" "got: $args"
+else
+    pass "prompt not in argv (correct stdin mode)"
 fi
 
 # ---------------------------------------------------------------------------

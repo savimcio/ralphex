@@ -29,31 +29,29 @@ if [[ ! -f "$prompt_file" ]]; then
     exit 1
 fi
 
-prompt=$(cat "$prompt_file")
-
 # configurable via environment
 GEMINI_MODEL="${GEMINI_MODEL:-}"
 GEMINI_VERBOSE="${GEMINI_VERBOSE:-0}"
 
 if [[ "$GEMINI_VERBOSE" == "1" ]]; then
     echo "gemini-review: prompt file=$prompt_file" >&2
-    echo "gemini-review: prompt length=${#prompt}" >&2
+    echo "gemini-review: prompt size=$(wc -c < "$prompt_file") bytes" >&2
 fi
 
-# build gemini arguments
+# build gemini arguments.
+# prompt is piped via stdin to avoid ARG_MAX limits on large prompts
+# (later iterations append Claude's response, growing the prompt significantly).
 gemini_args=()
 [[ -n "$GEMINI_MODEL" ]] && gemini_args+=(-m "$GEMINI_MODEL")
-gemini_args+=(--)
-gemini_args+=("$prompt")
 
 if [[ "$GEMINI_VERBOSE" == "1" ]]; then
-    echo "gemini-review: running gemini with ${#gemini_args[@]} args, prompt length=${#prompt}" >&2
+    echo "gemini-review: running gemini with ${#gemini_args[@]} args" >&2
 fi
 
-# run gemini and output findings to stdout.
+# run gemini with prompt piped via stdin and output findings to stdout.
 # gemini CLI outputs review text directly — no translation needed.
 # non-zero exit is captured and reported cleanly.
-if ! gemini "${gemini_args[@]}"; then
+if ! gemini ${gemini_args[@]+"${gemini_args[@]}"} < "$prompt_file"; then
     echo "error: gemini exited with non-zero status" >&2
     exit 1
 fi

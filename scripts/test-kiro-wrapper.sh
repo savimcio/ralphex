@@ -195,6 +195,23 @@ test_trust_tools_disabled() {
 }
 run_test "KIRO_TRUST_TOOLS=0 does not add --trust-tools flag" test_trust_tools_disabled
 
+# --- test: stderr is captured and emitted as stream events ---
+test_stderr_captured() {
+    local mock_path="$TMPDIR_BASE/kiro-cli"
+    cat > "$mock_path" << 'MOCK_EOF'
+#!/usr/bin/env bash
+echo "normal output"
+echo "Rate limit exceeded" >&2
+exit 1
+MOCK_EOF
+    chmod +x "$mock_path"
+    local output
+    output=$(PATH="$TMPDIR_BASE:$PATH" bash "$WRAPPER" -p "test" 2>/dev/null) || true
+    # stderr content should appear in stream events for error/limit pattern detection
+    echo "$output" | grep -qF "Rate limit exceeded"
+}
+run_test "stderr is captured and emitted as stream events" test_stderr_captured
+
 # --- summary ---
 echo ""
 echo "results: $passed passed, $failed failed"
