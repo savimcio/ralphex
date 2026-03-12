@@ -158,9 +158,9 @@ Ensure `kiro-cli`, `gemini`, and `jq` are available inside the container.
 - Verify the prompt file exists and is readable
 - Enable verbose mode: `GEMINI_VERBOSE=1 scripts/gemini-review.sh /path/to/prompt.txt`
 
-### Unknown flags warning from kiro-cli
+### Unknown flags warning
 
-This is expected. ralphex may pass Claude-specific flags (like `--dangerously-skip-permissions`) to the wrapper. The wrapper's argument parser ignores all unknown flags — these warnings come from kiro-cli itself if any leak through. Check that `claude_args =` (empty) is set in config to minimize this.
+This is expected. ralphex may pass Claude-specific flags (like `--dangerously-skip-permissions`) to the wrapper. The wrapper's argument parser ignores all unknown flags — they are never passed to kiro-cli. Check that `claude_args =` (empty) is set in config to minimize unnecessary flag parsing.
 
 ### Config fallback behavior
 

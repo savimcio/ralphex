@@ -43,6 +43,7 @@ fi
 # build gemini arguments
 gemini_args=()
 [[ -n "$GEMINI_MODEL" ]] && gemini_args+=(-m "$GEMINI_MODEL")
+gemini_args+=(--)
 gemini_args+=("$prompt")
 
 if [[ "$GEMINI_VERBOSE" == "1" ]]; then

@@ -184,43 +184,16 @@ line3" >/dev/null
     [[ "$invalid" -eq 0 ]]
 }
 run_test "all output lines are valid JSON" test_all_valid_json
-
-# --- gemini wrapper tests ---
-
-GEMINI_WRAPPER="$SCRIPT_DIR/gemini-review.sh"
-
-# helper: create a mock gemini that outputs given text
-create_gemini_mock() {
-    local mock_path="$TMPDIR_BASE/gemini"
-    local exit_code="${2:-0}"
-    cat > "$mock_path" <<MOCK_EOF
-#!/usr/bin/env bash
-cat <<'OUTPUT_EOF'
-$1
-OUTPUT_EOF
-exit $exit_code
-MOCK_EOF
-    chmod +x "$mock_path"
-    echo "$mock_path"
+# --- test: KIRO_TRUST_TOOLS=0 does not add --trust-tools ---
+test_trust_tools_disabled() {
+    local args_file
+    args_file=$(create_args_mock)
+    KIRO_TRUST_TOOLS=0 PATH="$TMPDIR_BASE:$PATH" bash "$WRAPPER" -p "test" >/dev/null 2>&1
+    local captured
+    captured=$(cat "$args_file")
+    [[ "$captured" != *"--trust-tools"* ]]
 }
-
-# --- test: gemini wrapper reads prompt file and outputs to stdout ---
-test_gemini_reads_prompt() {
-    create_gemini_mock "found 2 issues" >/dev/null
-    local prompt_file="$TMPDIR_BASE/prompt.txt"
-    echo "review this code" > "$prompt_file"
-    local output
-    output=$(PATH="$TMPDIR_BASE:$PATH" bash "$GEMINI_WRAPPER" "$prompt_file" 2>/dev/null)
-    [[ "$output" == *"found 2 issues"* ]]
-}
-run_test "gemini wrapper reads prompt file and outputs to stdout" test_gemini_reads_prompt
-
-# --- test: gemini wrapper handles missing prompt file gracefully ---
-test_gemini_missing_file() {
-    create_gemini_mock "ok" >/dev/null
-    ! PATH="$TMPDIR_BASE:$PATH" bash "$GEMINI_WRAPPER" "$TMPDIR_BASE/nonexistent.txt" 2>/dev/null
-}
-run_test "gemini wrapper handles missing prompt file gracefully" test_gemini_missing_file
+run_test "KIRO_TRUST_TOOLS=0 does not add --trust-tools flag" test_trust_tools_disabled
 
 # --- summary ---
 echo ""

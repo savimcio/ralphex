@@ -64,10 +64,11 @@ trap 'rm -f "$exit_file"' EXIT
 
 (kiro-cli "${kiro_args[@]}" 2>/dev/null; echo $? > "$exit_file") | while IFS= read -r line; do
     jq -cn --arg text "$line" \
-        '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n")}}'
+        '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n")}}' || true
 done || true
 
 exit_code=$(cat "$exit_file" 2>/dev/null || echo "1")
+exit_code="${exit_code:-1}"
 
 if [[ "$exit_code" -ne 0 ]]; then
     # emit failure signal on non-zero exit

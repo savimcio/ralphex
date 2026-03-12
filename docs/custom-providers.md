@@ -233,7 +233,7 @@ done
 [[ -z "$prompt" ]] && exit 1
 
 # gemini outputs plain text; wrap each line as a stream event
-gemini -p "$prompt" 2>/dev/null | while IFS= read -r line; do
+gemini -- "$prompt" 2>/dev/null | while IFS= read -r line; do
     jq -cn --arg text "$line" \
         '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n")}}'
 done

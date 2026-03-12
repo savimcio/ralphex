@@ -49,11 +49,6 @@ run_script() {
     PATH="$stub_dir:$PATH" "$SCRIPT" "$@" 2>&1
 }
 
-# helper to run the script and capture only stderr
-run_script_stderr() {
-    PATH="$stub_dir:$PATH" "$SCRIPT" "$@" 2>&1 1>/dev/null
-}
-
 echo "running gemini-review.sh tests"
 echo ""
 
@@ -61,7 +56,7 @@ echo ""
 # test: no arguments
 # ---------------------------------------------------------------------------
 echo "test: no arguments"
-output=$(run_script 2>&1) || true
+output=$(run_script) || true
 if echo "$output" | grep -q "prompt file path required"; then
     pass "exits with missing argument error"
 else
