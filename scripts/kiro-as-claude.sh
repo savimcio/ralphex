@@ -55,7 +55,7 @@ fi
 
 # run kiro-cli and convert plain text output to claude stream-json format.
 # each line of output becomes a content_block_delta event.
-# signals (<<<RALPHEX:COMPLETED>>>, <<<RALPHEX:FAILED>>>) pass through in the text
+# signals (<<<RALPHEX:ALL_TASKS_DONE>>>, <<<RALPHEX:TASK_FAILED>>>) pass through in the text
 # and are detected automatically by ralphex's ClaudeExecutor.
 #
 # capture exit code via a temp file since pipefail + || true lose PIPESTATUS.
@@ -72,7 +72,7 @@ exit_code=$(cat "$exit_file" 2>/dev/null || echo "1")
 if [[ "$exit_code" -ne 0 ]]; then
     # emit failure signal on non-zero exit
     jq -cn --arg text "kiro-cli exited with code $exit_code" \
-        '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n<<<RALPHEX:FAILED>>>\n")}}'
+        '{type: "content_block_delta", delta: {type: "text_delta", text: ($text + "\n<<<RALPHEX:TASK_FAILED>>>\n")}}'
 fi
 
 # emit result event to signal end of execution

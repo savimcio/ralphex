@@ -102,20 +102,20 @@ run_test "result event emitted at end" test_result_event
 # --- test: COMPLETED signal detected and emitted ---
 test_completed_signal() {
     create_mock "doing work
-<<<RALPHEX:COMPLETED>>>" >/dev/null
+<<<RALPHEX:ALL_TASKS_DONE>>>" >/dev/null
     local output
     output=$(PATH="$TMPDIR_BASE:$PATH" bash "$WRAPPER" -p "test" 2>/dev/null)
-    echo "$output" | grep -q "COMPLETED"
+    echo "$output" | grep -qF "<<<RALPHEX:ALL_TASKS_DONE>>>"
 }
 run_test "COMPLETED signal detected and emitted" test_completed_signal
 
 # --- test: FAILED signal detected and emitted ---
 test_failed_signal() {
     create_mock "error occurred
-<<<RALPHEX:FAILED>>>" >/dev/null
+<<<RALPHEX:TASK_FAILED>>>" >/dev/null
     local output
     output=$(PATH="$TMPDIR_BASE:$PATH" bash "$WRAPPER" -p "test" 2>/dev/null)
-    echo "$output" | grep -q "FAILED"
+    echo "$output" | grep -qF "<<<RALPHEX:TASK_FAILED>>>"
 }
 run_test "FAILED signal detected and emitted" test_failed_signal
 
@@ -137,7 +137,7 @@ test_nonzero_exit() {
     create_mock "partial output" 1 >/dev/null
     local output
     output=$(PATH="$TMPDIR_BASE:$PATH" bash "$WRAPPER" -p "test" 2>/dev/null) || true
-    echo "$output" | grep -q "FAILED"
+    echo "$output" | grep -qF "<<<RALPHEX:TASK_FAILED>>>"
 }
 run_test "non-zero exit code produces failure signal" test_nonzero_exit
 

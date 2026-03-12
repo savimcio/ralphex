@@ -17,7 +17,7 @@ The executor also recognizes `message_stop` events, but wrapper scripts don't ne
 
 ### Signal detection
 
-ralphex prompts instruct the agent to emit signals like `<<<RALPHEX:COMPLETED>>>` or `<<<RALPHEX:FAILED>>>` in its output. These signals must appear in the text content of `content_block_delta` or `result` events. The wrapper doesn't need to handle signals — as long as the underlying tool follows the prompt instructions and the text passes through, signals will be detected automatically.
+ralphex prompts instruct the agent to emit signals like `<<<RALPHEX:ALL_TASKS_DONE>>>` or `<<<RALPHEX:TASK_FAILED>>>` in its output. These signals must appear in the text content of `content_block_delta` or `result` events. The wrapper doesn't need to handle signals — as long as the underlying tool follows the prompt instructions and the text passes through, signals will be detected automatically.
 
 ### Argument handling
 
@@ -144,7 +144,7 @@ claude_args =
 
 ### How it works
 
-The wrapper invokes `kiro-cli chat --no-interactive` with the prompt, then wraps each line of plain text output as a `content_block_delta` event. Non-zero exit codes produce a `<<<RALPHEX:FAILED>>>` signal.
+The wrapper invokes `kiro-cli chat --no-interactive` with the prompt, then wraps each line of plain text output as a `content_block_delta` event. Non-zero exit codes produce a `<<<RALPHEX:TASK_FAILED>>>` signal.
 
 For a combined Kiro + Gemini setup (Kiro for tasks, Gemini for external review), see [Kiro + Gemini Setup](kiro-gemini-setup.md).
 
@@ -323,7 +323,7 @@ echo '{"type":"result","result":""}'
 - Ensure `jq` is installed and accessible
 
 **Signals not detected:**
-- The model must include `<<<RALPHEX:COMPLETED>>>` or `<<<RALPHEX:FAILED>>>` in its text output
+- The model must include `<<<RALPHEX:ALL_TASKS_DONE>>>` or `<<<RALPHEX:TASK_FAILED>>>` in its text output
 - Check that the prompt is passed through correctly (not truncated or escaped)
 - Test manually: run the wrapper with a prompt that includes signal instructions
 

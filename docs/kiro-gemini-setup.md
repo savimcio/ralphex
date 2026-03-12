@@ -112,10 +112,10 @@ The `kiro-as-claude.sh` script:
 1. Extracts the prompt from the `-p` flag (ignores all other flags)
 2. Invokes `kiro-cli chat --no-interactive` with the prompt
 3. Converts each line of plain text output into a Claude-compatible `content_block_delta` JSON event
-4. Detects non-zero exit codes and emits a `<<<RALPHEX:FAILED>>>` signal
+4. Detects non-zero exit codes and emits a `<<<RALPHEX:TASK_FAILED>>>` signal
 5. Emits a `result` event to signal end of execution
 
-Signals like `<<<RALPHEX:COMPLETED>>>` and `<<<RALPHEX:FAILED>>>` pass through in the text and are detected automatically by ralphex's executor.
+Signals like `<<<RALPHEX:ALL_TASKS_DONE>>>` and `<<<RALPHEX:TASK_FAILED>>>` pass through in the text and are detected automatically by ralphex's executor.
 
 ### Gemini wrapper
 
@@ -148,7 +148,7 @@ Ensure `kiro-cli`, `gemini`, and `jq` are available inside the container.
 
 ### Signals not detected
 
-- Kiro must follow ralphex prompt instructions to emit `<<<RALPHEX:COMPLETED>>>` or `<<<RALPHEX:FAILED>>>` signals
+- Kiro must follow ralphex prompt instructions to emit `<<<RALPHEX:ALL_TASKS_DONE>>>` or `<<<RALPHEX:TASK_FAILED>>>` signals
 - Test manually with a prompt that includes signal instructions
 - Some models may not follow signal instructions consistently — use a capable model
 

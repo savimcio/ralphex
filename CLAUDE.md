@@ -40,7 +40,7 @@ pkg/progress/       # timestamped logging with color
 pkg/status/         # shared execution model types: signals, phases, sections
 pkg/web/            # web dashboard, SSE streaming, session management
 e2e/                # playwright e2e tests for web dashboard
-scripts/            # utility scripts (hg2git.sh, codex-as-claude.sh, prep-toy-test.sh)
+scripts/            # utility scripts (hg2git.sh, codex-as-claude.sh, kiro-as-claude.sh, gemini-review.sh, prep-toy-test.sh)
 docs/plans/         # plan files location
 ```
 
@@ -107,6 +107,9 @@ Allows using custom scripts instead of codex for external code review:
 - Manual break: pressing Ctrl+\ (SIGQUIT) during external review terminates the loop immediately via context cancellation. Break channel injected from `cmd/ralphex/` into Runner via `SetBreakCh()`. Not available on Windows
 - `codex_enabled = false` backward compat: treated as `external_review_tool = none`
 
+An included example using Gemini CLI is at `scripts/gemini-review.sh`.
+Env vars: `GEMINI_MODEL`, `GEMINI_VERBOSE` (set to 1 for debug output).
+
 Key files:
 - `pkg/executor/custom.go` - CustomExecutor for running external scripts
 - `pkg/config/defaults/prompts/custom_review.txt` - prompt sent to custom tool
@@ -121,6 +124,11 @@ Key files:
 Config: `claude_command = /path/to/codex-as-claude.sh` and optionally `claude_args =` (empty).
 Note: default Claude flags may still be passed due to config fallback; wrappers should ignore unknown flags gracefully (the included script does this via `*) shift ;;`).
 Env vars: `CODEX_MODEL`, `CODEX_SANDBOX`, `CODEX_VERBOSE` (set to 1 for command output).
+
+A Kiro CLI wrapper is also included at `scripts/kiro-as-claude.sh`. Requires `jq`.
+Env vars: `KIRO_MODEL`, `KIRO_TRUST_TOOLS` (set to 1 to add --trust-tools), `KIRO_VERBOSE` (set to 1 for debug output).
+For combined Kiro + Gemini setup, see `docs/kiro-gemini-setup.md`.
+
 Documentation: `docs/custom-providers.md`
 
 ### AWS Bedrock Provider (Docker Wrapper Only)

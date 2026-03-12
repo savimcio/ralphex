@@ -46,7 +46,7 @@ gemini_args=()
 gemini_args+=("$prompt")
 
 if [[ "$GEMINI_VERBOSE" == "1" ]]; then
-    echo "gemini-review: running gemini ${gemini_args[*]}" >&2
+    echo "gemini-review: running gemini with ${#gemini_args[@]} args, prompt length=${#prompt}" >&2
 fi
 
 # run gemini and output findings to stdout.
