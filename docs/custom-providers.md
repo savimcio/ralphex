@@ -122,6 +122,55 @@ Text content is passed verbatim — no truncation or escaping — preserving sig
 
 For review prompts (detected by `<<<RALPHEX:REVIEW_DONE>>>` in the prompt text), the wrapper prepends adapter instructions telling the model to execute review agent tasks sequentially, since OpenCode does not support parallel sub-agents.
 
+## Kiro wrapper (included example)
+
+The repository includes a wrapper at `scripts/kiro-as-claude.sh` that converts Kiro CLI plain text output to Claude stream-json format, allowing Kiro to replace Claude Code for task execution and review phases.
+
+### Setup
+
+```ini
+# in ~/.config/ralphex/config or .ralphex/config
+claude_command = /path/to/scripts/kiro-as-claude.sh
+claude_args =
+```
+
+### Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `KIRO_MODEL` | (kiro default) | Model to use with kiro-cli |
+| `KIRO_TRUST_TOOLS` | unset | Set to `1` to add `--trust-tools` flag |
+| `KIRO_VERBOSE` | `0` | Set to `1` to print debug info to stderr |
+
+### How it works
+
+The wrapper invokes `kiro-cli chat --no-interactive` with the prompt, then wraps each line of plain text output as a `content_block_delta` event. Non-zero exit codes produce a `<<<RALPHEX:FAILED>>>` signal.
+
+For a combined Kiro + Gemini setup (Kiro for tasks, Gemini for external review), see [Kiro + Gemini Setup](kiro-gemini-setup.md).
+
+## Gemini review wrapper (included example)
+
+The repository includes a custom review wrapper at `scripts/gemini-review.sh` that uses the Gemini CLI for external code review, replacing Codex.
+
+### Setup
+
+```ini
+# in ~/.config/ralphex/config or .ralphex/config
+external_review_tool = custom
+custom_review_script = /path/to/scripts/gemini-review.sh
+```
+
+### Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `GEMINI_MODEL` | (gemini default) | Model to use with gemini CLI |
+| `GEMINI_VERBOSE` | `0` | Set to `1` to print debug info to stderr |
+
+### How it works
+
+The script follows the standard custom review interface: receives a prompt file path as its single argument, reads the prompt, invokes `gemini` with the content, and outputs review findings to stdout. ralphex passes the output to Claude for evaluation.
+
 ## Writing your own wrapper
 
 A wrapper script must:

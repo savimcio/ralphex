@@ -99,14 +99,14 @@ Add wrapper scripts to run ralphex with Kiro CLI (replacing Claude Code for task
 - Create: `docs/kiro-gemini-setup.md`
 - Modify: `docs/custom-providers.md`
 
-- [ ] create `docs/kiro-gemini-setup.md` with:
+- [x] create `docs/kiro-gemini-setup.md` with:
   - prerequisites (kiro-cli, gemini CLI installation)
   - step-by-step configuration instructions
   - example config file snippet
   - env vars reference table
   - troubleshooting common issues
-- [ ] update `docs/custom-providers.md` to reference kiro wrapper as another example
-- [ ] add example usage commands
+- [x] update `docs/custom-providers.md` to reference kiro wrapper as another example
+- [x] add example usage commands
 
 ### Task 5: Final Validation
 
