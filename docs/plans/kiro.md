@@ -82,16 +82,16 @@ Add wrapper scripts to run ralphex with Kiro CLI (replacing Claude Code for task
 **Files:**
 - Create: `scripts/test-kiro-wrapper.sh`
 
-- [ ] create test script that validates kiro wrapper with a mock kiro-cli
-- [ ] test: prompt extraction from `-p` flag
-- [ ] test: stream-json output format matches Claude protocol
-- [ ] test: COMPLETED signal detected and emitted
-- [ ] test: FAILED signal detected and emitted
-- [ ] test: unknown flags are ignored gracefully
-- [ ] test: non-zero exit code produces failure signal
-- [ ] test: gemini wrapper reads prompt file and outputs to stdout
-- [ ] test: gemini wrapper handles missing prompt file gracefully
-- [ ] run all tests — must pass before next task
+- [x] create test script that validates kiro wrapper with a mock kiro-cli
+- [x] test: prompt extraction from `-p` flag
+- [x] test: stream-json output format matches Claude protocol
+- [x] test: COMPLETED signal detected and emitted
+- [x] test: FAILED signal detected and emitted
+- [x] test: unknown flags are ignored gracefully
+- [x] test: non-zero exit code produces failure signal
+- [x] test: gemini wrapper reads prompt file and outputs to stdout
+- [x] test: gemini wrapper handles missing prompt file gracefully
+- [x] run all tests — must pass before next task
 
 ### Task 4: Add Documentation
 

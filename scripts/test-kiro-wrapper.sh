@@ -185,6 +185,43 @@ line3" >/dev/null
 }
 run_test "all output lines are valid JSON" test_all_valid_json
 
+# --- gemini wrapper tests ---
+
+GEMINI_WRAPPER="$SCRIPT_DIR/gemini-review.sh"
+
+# helper: create a mock gemini that outputs given text
+create_gemini_mock() {
+    local mock_path="$TMPDIR_BASE/gemini"
+    local exit_code="${2:-0}"
+    cat > "$mock_path" <<MOCK_EOF
+#!/usr/bin/env bash
+cat <<'OUTPUT_EOF'
+$1
+OUTPUT_EOF
+exit $exit_code
+MOCK_EOF
+    chmod +x "$mock_path"
+    echo "$mock_path"
+}
+
+# --- test: gemini wrapper reads prompt file and outputs to stdout ---
+test_gemini_reads_prompt() {
+    create_gemini_mock "found 2 issues" >/dev/null
+    local prompt_file="$TMPDIR_BASE/prompt.txt"
+    echo "review this code" > "$prompt_file"
+    local output
+    output=$(PATH="$TMPDIR_BASE:$PATH" bash "$GEMINI_WRAPPER" "$prompt_file" 2>/dev/null)
+    [[ "$output" == *"found 2 issues"* ]]
+}
+run_test "gemini wrapper reads prompt file and outputs to stdout" test_gemini_reads_prompt
+
+# --- test: gemini wrapper handles missing prompt file gracefully ---
+test_gemini_missing_file() {
+    create_gemini_mock "ok" >/dev/null
+    ! PATH="$TMPDIR_BASE:$PATH" bash "$GEMINI_WRAPPER" "$TMPDIR_BASE/nonexistent.txt" 2>/dev/null
+}
+run_test "gemini wrapper handles missing prompt file gracefully" test_gemini_missing_file
+
 # --- summary ---
 echo ""
 echo "results: $passed passed, $failed failed"
