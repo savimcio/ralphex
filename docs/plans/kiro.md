@@ -68,14 +68,14 @@ Add wrapper scripts to run ralphex with Kiro CLI (replacing Claude Code for task
 **Files:**
 - Create: `scripts/gemini-review.sh`
 
-- [ ] create `gemini-review.sh` following custom review script interface (single arg: prompt file path)
-- [ ] read prompt content from provided file path
-- [ ] invoke Gemini CLI with prompt content
-- [ ] output review findings to stdout (plain text, ralphex passes to Claude for evaluation)
-- [ ] handle non-zero exit codes — output error message and exit cleanly
-- [ ] support `GEMINI_MODEL`, `GEMINI_VERBOSE` env vars
-- [ ] add `bash -n` syntax validation
-- [ ] test with mock gemini CLI to verify output format
+- [x] create `gemini-review.sh` following custom review script interface (single arg: prompt file path)
+- [x] read prompt content from provided file path
+- [x] invoke Gemini CLI with prompt content
+- [x] output review findings to stdout (plain text, ralphex passes to Claude for evaluation)
+- [x] handle non-zero exit codes — output error message and exit cleanly
+- [x] support `GEMINI_MODEL`, `GEMINI_VERBOSE` env vars
+- [x] add `bash -n` syntax validation
+- [x] test with mock gemini CLI to verify output format
 
 ### Task 3: Add Integration Tests
 
