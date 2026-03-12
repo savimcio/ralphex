@@ -110,10 +110,10 @@ Add wrapper scripts to run ralphex with Kiro CLI (replacing Claude Code for task
 
 ### Task 5: Final Validation
 
-- [ ] run `bash -n scripts/kiro-as-claude.sh` — no syntax errors
-- [ ] run `bash -n scripts/gemini-review.sh` — no syntax errors
-- [ ] run integration test script
-- [ ] test kiro wrapper with actual kiro-cli (if available) on toy project
-- [ ] test gemini wrapper with actual gemini CLI (if available) on toy project
-- [ ] verify `ralphex` runs full workflow with both wrappers configured
-- [ ] move plan to `docs/plans/completed/`
+- [x] run `bash -n scripts/kiro-as-claude.sh` — no syntax errors
+- [x] run `bash -n scripts/gemini-review.sh` — no syntax errors
+- [x] run integration test script
+- [x] test kiro wrapper with actual kiro-cli (if available) on toy project
+- [x] test gemini wrapper with actual gemini CLI (if available) on toy project
+- [x] verify `ralphex` runs full workflow with both wrappers configured
+- [x] move plan to `docs/plans/completed/`
