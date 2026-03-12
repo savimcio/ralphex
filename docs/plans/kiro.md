@@ -50,18 +50,18 @@ Add wrapper scripts to run ralphex with Kiro CLI (replacing Claude Code for task
 **Files:**
 - Create: `scripts/kiro-as-claude.sh`
 
-- [ ] study `scripts/codex-as-claude.sh` for stream-json output format and flag handling patterns
-- [ ] create `kiro-as-claude.sh` with same arg parsing pattern (ignore unknown flags via `*) shift ;;`)
-- [ ] extract prompt from `-p` flag (same interface as codex wrapper)
-- [ ] invoke `kiro-cli chat --no-interactive` with extracted prompt
-- [ ] add `--trust-tools` flags if `KIRO_TRUST_TOOLS` is set
-- [ ] convert plain text stdout into stream-json events (`{"type":"assistant","content":[{"type":"text","text":"..."}]}`)
-- [ ] detect and emit `<<<RALPHEX:COMPLETED>>>` and `<<<RALPHEX:FAILED>>>` signals in output
-- [ ] handle non-zero exit codes — emit failure signal and exit cleanly
-- [ ] support `KIRO_MODEL`, `KIRO_TRUST_TOOLS`, `KIRO_VERBOSE` env vars
-- [ ] add `bash -n` syntax validation
-- [ ] test with mock kiro-cli (simple echo script) to verify stream-json output format
-- [ ] verify signal detection works end-to-end
+- [x] study `scripts/codex-as-claude.sh` for stream-json output format and flag handling patterns
+- [x] create `kiro-as-claude.sh` with same arg parsing pattern (ignore unknown flags via `*) shift ;;`)
+- [x] extract prompt from `-p` flag (same interface as codex wrapper)
+- [x] invoke `kiro-cli chat --no-interactive` with extracted prompt
+- [x] add `--trust-tools` flags if `KIRO_TRUST_TOOLS` is set
+- [x] convert plain text stdout into stream-json events (`{"type":"assistant","content":[{"type":"text","text":"..."}]}`)
+- [x] detect and emit `<<<RALPHEX:COMPLETED>>>` and `<<<RALPHEX:FAILED>>>` signals in output
+- [x] handle non-zero exit codes — emit failure signal and exit cleanly
+- [x] support `KIRO_MODEL`, `KIRO_TRUST_TOOLS`, `KIRO_VERBOSE` env vars
+- [x] add `bash -n` syntax validation
+- [x] test with mock kiro-cli (simple echo script) to verify stream-json output format
+- [x] verify signal detection works end-to-end
 
 ### Task 2: Create Gemini Review Wrapper Script
 
